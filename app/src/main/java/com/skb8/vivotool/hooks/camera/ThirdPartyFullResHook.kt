@@ -3,6 +3,8 @@ package com.skb8.vivotool.hooks.camera
 import android.annotation.SuppressLint
 import android.graphics.ImageFormat
 import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.params.StreamConfigurationMap
 import android.os.Build
@@ -80,10 +82,10 @@ object ThirdPartyFullResHook : BaseHook() {
             val builder = param.thisObject as? CaptureRequest.Builder ?: return@hookBefore
             runCatching {
                 val existingMode = builder.get(CaptureRequest.SENSOR_PIXEL_MODE)
-                if (existingMode == CameraCharacteristics.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION) {
-                    return@hookBefore
+                if (existingMode == CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION) {
+                    return@runCatching
                 }
-                val targets = builder.fieldOrNull("mSurfaceSet") as? Collection<*> ?: return@hookBefore
+                val targets = builder.fieldOrNull("mSurfaceSet") as? Collection<*> ?: return@runCatching
                 val hasFullResSurface = targets.any { surf ->
                     val s = surf?.toString().orEmpty()
                     s.contains("8192") || s.contains("8160") || s.contains("6144")
