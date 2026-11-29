@@ -84,7 +84,7 @@
 
     <!-- Фичи камеры -->
     <string name="camera_features_screen_title">Фичи камеры</string>
-    <string name="camera_features_search">Поиск фичи</string>
+    <string name="camera_features_search">Поиск по имени или описанию (zeiss, raw, blur)</string>
     <string name="camera_features_summary">Фич найдено: %1$d</string>
     <string name="camera_features_summary_changed">Фич найдено: %1$d · изменено: %2$d</string>
     <string name="camera_features_hint">Значения читаются из прошивки. FeatureManager зависит ещё и от платформы, поэтому часть его значений вне камеры определить нельзя. После изменения закройте камеру (force stop) — переопределения применяются при её запуске.</string>
@@ -165,4 +165,18 @@
     <string name="hook_installer_local_checks_description">Пропускает проверки совместимости Vivo с Android, OriginOS, регионом и типом устройства, предупреждение о 32-битном приложении и предложение открыть установленную версию. Патч действует только на стороне установщика пакетов: Android продолжает проверять подпись, понижение версии и целостность APK.</string>
     <string name="hook_theme_font_import_title">Импорт шрифтов</string>
     <string name="hook_theme_font_import_description">Добавляет карточку «Импорт» в раздел «Стиль шрифта». Выберите файл TTF или OTF, затем нажмите на карточку шрифта, чтобы применить его.</string>
+    <string name="action_close">Закрыть</string>
+    <string name="feature_safety_safe">Безопасно</string>
+    <string name="feature_safety_hardware">Железо / ISP</string>
+    <string name="feature_safety_internal">Системный HAL</string>
+    <string name="feature_filter_safety_all">Все уровни</string>
+    <string name="feature_filter_safe_count">Безопасно (%1$d)</string>
+    <string name="feature_filter_hardware_count">Железо (%1$d)</string>
+    <string name="feature_filter_internal_count">HAL (%1$d)</string>
+    <string name="feature_filter_changed_count">Изменено (%1$d)</string>
+    <string name="feature_info_curated">Описание из базы</string>
+    <string name="feature_info_auto">Авто-разбор</string>
+    <string name="feature_advice_safe">Программный переключатель интерфейса или режима. Включайте по одному и закрывайте камеру (force stop) для проверки.</string>
+    <string name="feature_advice_hardware">Требует поддержки со стороны сенсора или ISP чипсета. Закройте камеру и проверьте Фото, Портрет и Видео; верните по умолчанию при чёрном экране или вылете.</string>
+    <string name="feature_advice_internal">Низкоуровневый флаг HAL/конвейера камеры. Оставьте по умолчанию, чтобы не сломать фокус, шумоподавление или запуск камеры.</string>
 </resources>
