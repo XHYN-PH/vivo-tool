@@ -83,7 +83,7 @@
 
     <!-- Camera features -->
     <string name="camera_features_screen_title">Camera features</string>
-    <string name="camera_features_search">Search a feature</string>
+    <string name="camera_features_search">Search name or description (e.g. zeiss, blur, raw)</string>
     <string name="camera_features_summary">Features found: %1$d</string>
     <string name="camera_features_summary_changed">Features found: %1$d · changed: %2$d</string>
     <string name="camera_features_hint">Values are read from the firmware. FeatureManager also depends on the platform, so some of its defaults cannot be determined outside the camera. After changing anything force stop the camera — overrides are applied when it starts.</string>
@@ -164,4 +164,18 @@
     <string name="hook_installer_local_checks_description">Skips Vivo compatibility checks for Android, OriginOS, region and device type, the 32-bit warning and the prompt to open an installed version. Only patches the package installer: Android still checks signatures, downgrades and APK integrity.</string>
     <string name="hook_theme_font_import_title">Import fonts</string>
     <string name="hook_theme_font_import_description">Adds an Import card to Font style in Settings. Import a TTF or OTF file, then tap its card to apply it.</string>
+    <string name="action_close">Close</string>
+    <string name="feature_safety_safe">Safe</string>
+    <string name="feature_safety_hardware">Hardware</string>
+    <string name="feature_safety_internal">Internal HAL</string>
+    <string name="feature_filter_safety_all">All tiers</string>
+    <string name="feature_filter_safe_count">Safe (%1$d)</string>
+    <string name="feature_filter_hardware_count">Hardware (%1$d)</string>
+    <string name="feature_filter_internal_count">Internal HAL (%1$d)</string>
+    <string name="feature_filter_changed_count">Changed (%1$d)</string>
+    <string name="feature_info_curated">Curated guide</string>
+    <string name="feature_info_auto">Auto-analyzed</string>
+    <string name="feature_advice_safe">Software/UI toggle. Test one at a time, then force stop Camera to verify.</string>
+    <string name="feature_advice_hardware">Requires matching lens or chipset ISP support. Force stop Camera and test Photo, Portrait, and Video; revert if the viewfinder turns black or crashes.</string>
+    <string name="feature_advice_internal">Low-level camera HAL or pipeline switch. Leave at Default unless debugging, as overriding it can break focus, noise reduction, or crash the camera.</string>
 </resources>
