@@ -1,6 +1,7 @@
 package com.skb8.vivotool.ui.detail
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -53,10 +55,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.skb8.vivotool.R
 import com.skb8.vivotool.hooks.camera.CameraFeatureConfigHook
@@ -64,15 +68,26 @@ import com.skb8.vivotool.hooks.camera.CameraFeatureConfigHook.Source
 import com.skb8.vivotool.settings.AppSettings
 import com.skb8.vivotool.settings.CameraFeature
 import com.skb8.vivotool.settings.CameraFeatureCatalog
+import com.skb8.vivotool.settings.CameraFeatureInfo
 import com.skb8.vivotool.settings.CameraFeatureLoader
+import com.skb8.vivotool.settings.FeatureInfo
+import com.skb8.vivotool.settings.FeatureSafety
 import com.skb8.vivotool.ui.AppControl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private enum class SafetyFilter {
+    ALL,
+    SAFE,
+    HARDWARE,
+    INTERNAL,
+    CHANGED
+}
+
 /**
- * Настройки твика «Изменение доступных фич»: поиск по списку фич камеры,
- * значение из прошивки под каждой и выбор из трёх состояний.
+ * Настройки твика «Изменение доступных фич»: поиск по списку и описаниям фич камеры,
+ * метки безопасности, значение из прошивки под каждой и выбор из трёх состояний.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,8 +95,6 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings = remember { AppSettings(context) }
-    // Ключ — CameraFeature.key, чтобы фичи с одинаковыми именами
-    // в разных классах камеры не мешали друг другу.
     val overrides = remember {
         mutableStateMapOf<String, Boolean>().apply {
             Source.entries.forEach { source ->
@@ -94,10 +107,23 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
     }
     var query by remember { mutableStateOf("") }
     var sourceFilter by remember { mutableStateOf<Source?>(null) }
+    var safetyFilter by remember { mutableStateOf(SafetyFilter.ALL) }
     var confirmReset by remember { mutableStateOf(false) }
+    var inspectFeature by remember { mutableStateOf<CameraFeature?>(null) }
 
     val catalog by produceState<CameraFeatureCatalog?>(initialValue = null) {
         value = withContext(Dispatchers.IO) { CameraFeatureLoader.load(context) }
+    }
+
+    fun applyOverride(feature: CameraFeature, value: Boolean?) {
+        val key = CameraFeatureConfigHook.settingsKey(feature.source, feature.name)
+        if (value == null) {
+            settings.remove(key)
+            overrides.remove(feature.key)
+        } else {
+            settings.setBoolean(key, value)
+            overrides[feature.key] = value
+        }
     }
 
     if (confirmReset) {
@@ -121,6 +147,18 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    val currentInspect = inspectFeature
+    if (currentInspect != null) {
+        val info = remember(currentInspect.name) { CameraFeatureInfo.describe(currentInspect.name) }
+        FeatureDetailDialog(
+            feature = currentInspect,
+            info = info,
+            override = overrides[currentInspect.key],
+            onSelect = { applyOverride(currentInspect, it) },
+            onDismiss = { inspectFeature = null }
         )
     }
 
@@ -218,11 +256,33 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
                 }
 
                 else -> {
-                    val visible = remember(loaded, query, sourceFilter) {
+                    val infoByKey = remember(loaded) {
+                        loaded.features.associate { it.key to CameraFeatureInfo.describe(it.name) }
+                    }
+                    val sourceScoped = remember(loaded, sourceFilter) {
+                        if (sourceFilter == null) {
+                            loaded.features
+                        } else {
+                            loaded.features.filter { it.source == sourceFilter }
+                        }
+                    }
+                    val overrideKeys = overrides.keys.toSet()
+                    val visible = remember(sourceScoped, infoByKey, query, safetyFilter, overrideKeys) {
                         val trimmed = query.trim()
-                        loaded.features.filter { feature ->
-                            (sourceFilter == null || feature.source == sourceFilter) &&
-                                (trimmed.isEmpty() || feature.name.contains(trimmed, true))
+                        sourceScoped.filter { feature ->
+                            val info = infoByKey.getValue(feature.key)
+                            val matchesSafety = when (safetyFilter) {
+                                SafetyFilter.ALL -> true
+                                SafetyFilter.SAFE -> info.safety == FeatureSafety.SAFE
+                                SafetyFilter.HARDWARE -> info.safety == FeatureSafety.HARDWARE
+                                SafetyFilter.INTERNAL -> info.safety == FeatureSafety.INTERNAL
+                                SafetyFilter.CHANGED -> feature.key in overrideKeys
+                            }
+                            val matchesQuery = trimmed.isEmpty() ||
+                                feature.name.contains(trimmed, ignoreCase = true) ||
+                                info.summary.contains(trimmed, ignoreCase = true) ||
+                                info.safety.name.contains(trimmed, ignoreCase = true)
+                            matchesSafety && matchesQuery
                         }
                     }
 
@@ -230,6 +290,14 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
                         catalog = loaded,
                         selected = sourceFilter,
                         onSelect = { sourceFilter = it }
+                    )
+
+                    SafetyFilterRow(
+                        features = sourceScoped,
+                        infoByKey = infoByKey,
+                        overrideKeys = overrideKeys,
+                        selected = safetyFilter,
+                        onSelect = { safetyFilter = it }
                     )
 
                     LazyColumn(
@@ -251,22 +319,13 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
                         }
 
                         items(visible, key = { it.key }) { feature ->
+                            val info = infoByKey.getValue(feature.key)
                             FeatureRow(
                                 feature = feature,
+                                info = info,
                                 override = overrides[feature.key],
-                                onSelect = { value ->
-                                    val key = CameraFeatureConfigHook.settingsKey(
-                                        feature.source,
-                                        feature.name
-                                    )
-                                    if (value == null) {
-                                        settings.remove(key)
-                                        overrides.remove(feature.key)
-                                    } else {
-                                        settings.setBoolean(key, value)
-                                        overrides[feature.key] = value
-                                    }
-                                }
+                                onInspect = { inspectFeature = feature },
+                                onSelect = { value -> applyOverride(feature, value) }
                             )
                         }
                     }
@@ -289,7 +348,7 @@ private fun SourceFilterRow(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterChip(
@@ -319,6 +378,63 @@ private fun SourceFilterRow(
                 }
             )
         }
+    }
+}
+
+/** Фильтр по уровню безопасности и изменённым фичам. */
+@Composable
+private fun SafetyFilterRow(
+    features: List<CameraFeature>,
+    infoByKey: Map<String, FeatureInfo>,
+    overrideKeys: Set<String>,
+    selected: SafetyFilter,
+    onSelect: (SafetyFilter) -> Unit
+) {
+    val safeCount = remember(features, infoByKey) {
+        features.count { infoByKey.getValue(it.key).safety == FeatureSafety.SAFE }
+    }
+    val hwCount = remember(features, infoByKey) {
+        features.count { infoByKey.getValue(it.key).safety == FeatureSafety.HARDWARE }
+    }
+    val internalCount = remember(features, infoByKey) {
+        features.count { infoByKey.getValue(it.key).safety == FeatureSafety.INTERNAL }
+    }
+    val changedCount = remember(features, overrideKeys) {
+        features.count { it.key in overrideKeys }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterChip(
+            selected = selected == SafetyFilter.ALL,
+            onClick = { onSelect(SafetyFilter.ALL) },
+            label = { Text(stringResource(R.string.feature_filter_safety_all)) }
+        )
+        FilterChip(
+            selected = selected == SafetyFilter.SAFE,
+            onClick = { onSelect(SafetyFilter.SAFE) },
+            label = { Text(stringResource(R.string.feature_filter_safe_count, safeCount)) }
+        )
+        FilterChip(
+            selected = selected == SafetyFilter.HARDWARE,
+            onClick = { onSelect(SafetyFilter.HARDWARE) },
+            label = { Text(stringResource(R.string.feature_filter_hardware_count, hwCount)) }
+        )
+        FilterChip(
+            selected = selected == SafetyFilter.INTERNAL,
+            onClick = { onSelect(SafetyFilter.INTERNAL) },
+            label = { Text(stringResource(R.string.feature_filter_internal_count, internalCount)) }
+        )
+        FilterChip(
+            selected = selected == SafetyFilter.CHANGED,
+            onClick = { onSelect(SafetyFilter.CHANGED) },
+            label = { Text(stringResource(R.string.feature_filter_changed_count, changedCount)) }
+        )
     }
 }
 
@@ -412,21 +528,61 @@ private fun ErrorCard(catalog: CameraFeatureCatalog) {
 }
 
 @Composable
+private fun SafetyBadge(safety: FeatureSafety) {
+    val dark = isSystemInDarkTheme()
+    val (bg, fg, labelRes) = when (safety) {
+        FeatureSafety.SAFE -> Triple(
+            if (dark) Color(0xFF133822) else Color(0xFFDCFCE7),
+            if (dark) Color(0xFF86EFAC) else Color(0xFF166534),
+            R.string.feature_safety_safe
+        )
+
+        FeatureSafety.HARDWARE -> Triple(
+            if (dark) Color(0xFF3E2B0C) else Color(0xFFFEF3C7),
+            if (dark) Color(0xFFFCD34D) else Color(0xFF92400E),
+            R.string.feature_safety_hardware
+        )
+
+        FeatureSafety.INTERNAL -> Triple(
+            if (dark) Color(0xFF3F1619) else Color(0xFFFEE2E2),
+            if (dark) Color(0xFFFCA5A5) else Color(0xFF991B1B),
+            R.string.feature_safety_internal
+        )
+    }
+
+    Surface(
+        color = bg,
+        shape = RoundedCornerShape(999.dp)
+    ) {
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = fg,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
+    }
+}
+
+@Composable
 private fun FeatureRow(
     feature: CameraFeature,
+    info: FeatureInfo,
     override: Boolean?,
+    onInspect: () -> Unit,
     onSelect: (Boolean?) -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
     Card(
+        onClick = onInspect,
         shape = RoundedCornerShape(18.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -434,28 +590,45 @@ private fun FeatureRow(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SafetyBadge(info.safety)
+                    Text(
+                        text = feature.declaredIn,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = info.summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = defaultText(feature),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
                 )
                 if (override != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = stringResource(R.string.feature_override, override.toString()),
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
-
-            Text(
-                text = feature.declaredIn,
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.outline
-            )
 
             Box {
                 IconButton(onClick = { menuOpen = true }) {
@@ -481,6 +654,92 @@ private fun FeatureRow(
             }
         }
     }
+}
+
+@Composable
+private fun FeatureDetailDialog(
+    feature: CameraFeature,
+    info: FeatureInfo,
+    override: Boolean?,
+    onSelect: (Boolean?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val adviceRes = when (info.safety) {
+        FeatureSafety.SAFE -> R.string.feature_advice_safe
+        FeatureSafety.HARDWARE -> R.string.feature_advice_hardware
+        FeatureSafety.INTERNAL -> R.string.feature_advice_internal
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = feature.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = FontFamily.Monospace
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SafetyBadge(info.safety)
+                    Text(
+                        text = stringResource(
+                            if (info.curated) R.string.feature_info_curated
+                            else R.string.feature_info_auto
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                }
+                Text(
+                    text = info.summary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(adviceRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${feature.declaredIn} · ${defaultText(feature)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.outline
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = override == null,
+                        onClick = { onSelect(null) },
+                        label = { Text(stringResource(R.string.feature_value_default)) }
+                    )
+                    FilterChip(
+                        selected = override == true,
+                        onClick = { onSelect(true) },
+                        label = { Text("true") }
+                    )
+                    FilterChip(
+                        selected = override == false,
+                        onClick = { onSelect(false) },
+                        label = { Text("false") }
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_close))
+            }
+        }
+    )
 }
 
 @Composable
