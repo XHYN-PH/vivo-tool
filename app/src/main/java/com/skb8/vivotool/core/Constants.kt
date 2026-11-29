@@ -34,4 +34,22 @@ object Constants {
 
     /** Пакет Vivo Share. */
     const val VIVO_SHARE_PACKAGE = "com.vivo.share"
+
+    /** GameCube / GameWatch packages & Q2 whitelist settings keys. */
+    const val GAMECUBE_PACKAGE = "com.vivo.gamecube"
+    const val GAMEWATCH_PACKAGE = "com.vivo.gamewatch"
+    const val GAMECUBE_FI_APPS_KEY = "hook_gamecube_frame_inter_apps"
+    const val GAMECUBE_SR_APPS_KEY = "hook_gamecube_super_res_apps"
+    const val GAMECUBE_REV_KEY = "hook_gamecube_xml_revision"
+    const val GAMECUBE_SR_MODE_KEY = "hook_gamecube_sr_mode"
+    const val GAMECUBE_SR_MODE_STANDARD = "standard"
+    const val GAMECUBE_SR_MODE_COMBO_144 = "combo144"
+    const val GAMECUBE_SR_MODE_COMBO_120 = "combo120"
+
+    /** Origin Launcher package. */
+    const val LAUNCHER_PACKAGE = "com.bbk.launcher2"
+
+    /** Third-party Camera2 50MP target packages. */
+    const val OPEN_CAMERA_PACKAGE = "net.sourceforge.opencamera"
+    const val PHOTON_CAMERA_PACKAGE = "com.particlesdevs.photoncamera"
 }

@@ -179,4 +179,35 @@
     <string name="feature_advice_safe">Программный переключатель интерфейса или режима. Включайте по одному и закрывайте камеру (force stop) для проверки.</string>
     <string name="feature_advice_hardware">Требует поддержки со стороны сенсора или ISP чипсета. Закройте камеру и проверьте Фото, Портрет и Видео; верните по умолчанию при чёрном экране или вылете.</string>
     <string name="feature_advice_internal">Низкоуровневый флаг HAL/конвейера камеры. Оставьте по умолчанию, чтобы не сломать фокус, шумоподавление или запуск камеры.</string>
+    <string name="package_gamecube">GameCube (Q2)</string>
+    <string name="package_origin_launcher">Лончер OriginOS</string>
+    <string name="hook_gamecube_unlock_title">Суперразрешение и интерполяция для любых игр</string>
+    <string name="hook_gamecube_unlock_description">Открывает Q2 Super Resolution и интерполяцию кадров 60→120 / 72→144 FPS в GameCube для любых выбранных игр и эмуляторов.</string>
+    <string name="hook_launcher_instant_drawer_title">Мгновенное меню приложений после Недавних</string>
+    <string name="hook_launcher_instant_drawer_description">Убирает задержку 0.5 сек после закрытия «Недавних», которая игнорировала свайп вверх к списку приложений.</string>
+    <string name="hook_camera_fullres_title">50 МП в сторонних камерах (Camera2)</string>
+    <string name="hook_camera_fullres_description">Открывает полный размер 50 МП в Open Camera и PhotonCamera (требуется CamX exposeFullSizeForQCFA в Tweak Hub v2.0).</string>
+    <string name="camera_preset_pro_video">Pro Видео</string>
+    <string name="camera_preset_portrait">Портрет Студия</string>
+    <string name="camera_preset_lowlight">Ночь и Астро</string>
+    <string name="camera_preset_utility">Утилиты и 3rd-Party</string>
+    <string name="camera_preset_applied">Включено флагов: %1$d — закройте камеру для применения</string>
+    <string name="gamecube_screen_title">Разблокировка GameCube Q2</string>
+    <string name="gamecube_search_hint">Поиск игр, эмуляторов или пакета...</string>
+    <string name="gamecube_filter_user">Пользовательские</string>
+    <string name="gamecube_filter_selected">Выбрано (%1$d)</string>
+    <string name="gamecube_filter_all">Все приложения</string>
+    <string name="gamecube_summary">Интерполяция: %1$d · Суперразрешение: %2$d</string>
+    <string name="gamecube_hint">Выберите любые игры или эмуляторы, укажите профиль суперразрешения и нажмите кнопку ниже, чтобы обновить списки и перезапустить GameCube.</string>
+    <string name="gamecube_sr_profile_label">Профиль Super Resolution</string>
+    <string name="gamecube_sr_standard">Стандартный (state=1)</string>
+    <string name="gamecube_sr_combo_144">1.5K + 72→144 FPS</string>
+    <string name="gamecube_sr_combo_120">1.5K + 60→120 FPS</string>
+    <string name="gamecube_sync_restart_btn">Добавить в 144Hz и перезапустить GameCube</string>
+    <string name="gamecube_chip_fi">Интерполяция (120/144)</string>
+    <string name="gamecube_chip_sr">Суперразрешение (Q2)</string>
+    <string name="gamecube_add_custom_title">Добавить пакет вручную</string>
+    <string name="gamecube_clear_title">Очистить список GameCube?</string>
+    <string name="gamecube_clear_text">Все добавленные игры для интерполяции и суперразрешения будут удалены.</string>
+    <string name="gamecube_restarted">GameCube и GameWatch перезапущены</string>
 </resources>

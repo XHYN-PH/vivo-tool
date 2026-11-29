@@ -29,13 +29,16 @@ object TargetApps {
         Constants.SYSTEM_FRAMEWORK to R.string.package_system_framework,
         Constants.ALL_PACKAGES to R.string.package_all_apps,
         Constants.ORIGIN_PLAYER_PACKAGE to R.string.package_origin_player,
-        Constants.VIVO_SHARE_PACKAGE to R.string.package_vivo_share
+        Constants.VIVO_SHARE_PACKAGE to R.string.package_vivo_share,
+        Constants.GAMECUBE_PACKAGE to R.string.package_gamecube,
+        Constants.LAUNCHER_PACKAGE to R.string.package_origin_launcher
     )
 
     /** Пакеты-плагины, которые в UI объединяются с родительским приложением. */
     private val packageAliases = mapOf(
         "com.vivo.systemuiplugin" to "com.android.systemui",
-        "system_server" to Constants.SYSTEM_FRAMEWORK
+        "system_server" to Constants.SYSTEM_FRAMEWORK,
+        Constants.GAMEWATCH_PACKAGE to Constants.GAMECUBE_PACKAGE
     )
 
     fun load(context: Context): List<TargetApp> {

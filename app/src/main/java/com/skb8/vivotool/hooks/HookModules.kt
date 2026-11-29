@@ -4,6 +4,9 @@ import com.skb8.vivotool.core.BaseHook
 import com.skb8.vivotool.hooks.camera.CameraFeatureConfigHook
 import com.skb8.vivotool.hooks.camera.CameraHorizonEisHook
 import com.skb8.vivotool.hooks.camera.CameraZeissHook
+import com.skb8.vivotool.hooks.camera.ThirdPartyFullResHook
+import com.skb8.vivotool.hooks.gamecube.GameCubeUnlockHook
+import com.skb8.vivotool.hooks.launcher.LauncherInstantDrawerHook
 import com.skb8.vivotool.hooks.framework.VivoMultiFreeformHook
 import com.skb8.vivotool.hooks.framework.VivoMultiFreeformAndroid16Hook
 import com.skb8.vivotool.hooks.installer.InstallerLocalChecksHook
@@ -40,6 +43,9 @@ object HookModules {
                 CameraFeatureConfigHook,
                 CameraZeissHook,
                 CameraHorizonEisHook,
+                ThirdPartyFullResHook,
+                GameCubeUnlockHook,
+                LauncherInstantDrawerHook,
                 UpdaterInfoHook,
                 InstallerSkipSecurityHook,
                 InstallerLocalChecksHook,

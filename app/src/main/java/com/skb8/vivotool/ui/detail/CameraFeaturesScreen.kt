@@ -1,5 +1,6 @@
 package com.skb8.vivotool.ui.detail
 
+import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -76,6 +77,76 @@ import com.skb8.vivotool.ui.AppControl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+
+private data class CameraPresetPack(
+    val id: String,
+    val labelRes: Int,
+    val flags: Map<String, Boolean>
+)
+
+private val CAMERA_PRESETS = listOf(
+    CameraPresetPack(
+        id = "pro_video",
+        labelRes = R.string.camera_preset_pro_video,
+        flags = mapOf(
+            "isSupportLogVideo" to true,
+            "isSupportVideoLog" to true,
+            "isSupportProVideo" to true,
+            "isSupportFocusPeaking" to true,
+            "isSupportHistogram" to true,
+            "isSupportZebra" to true,
+            "isSupportLutImport" to true,
+            "isSupportAudioZoom" to true,
+            "isSupportAudioFocus" to true,
+            "isSupportWindNoiseReduction" to true,
+            "isSupportSwitchInVideoRecording" to true,
+            "isSupportAdvancedVideoAudioParam" to true
+        )
+    ),
+    CameraPresetPack(
+        id = "portrait_studio",
+        labelRes = R.string.camera_preset_portrait,
+        flags = mapOf(
+            "isSupportPortraitZeiss" to true,
+            "isZEISSBlurLight" to true,
+            "isNewPortraitLight" to true,
+            "isSupport3DLight" to true,
+            "isRefocusAllModels" to true,
+            "isSupportTexturedPortrait" to true,
+            "isSupportPortraitModeBlurLevel" to true,
+            "isSupportEyeAF" to true
+        )
+    ),
+    CameraPresetPack(
+        id = "lowlight_astro",
+        labelRes = R.string.camera_preset_lowlight,
+        flags = mapOf(
+            "isSupportPreviewNightNR" to true,
+            "isSupportNightAndVIF" to true,
+            "isSupportNightSkyEnhance" to true,
+            "isSupportCaptureAbortInExtremeNight" to true,
+            "isSupportAstro" to true,
+            "isSupportStarrySky" to true,
+            "isSupportFrontNight" to true
+        )
+    ),
+    CameraPresetPack(
+        id = "utility_3rd",
+        labelRes = R.string.camera_preset_utility,
+        flags = mapOf(
+            "isSupport3rd60AF" to true,
+            "isSupportShutterMute" to true,
+            "isSupportMuteShutter" to true,
+            "isSupportDocumentDemoire" to true,
+            "isSupportDocumentV3" to true,
+            "isSupportLongTouchLockAEAF" to true,
+            "isSupportDisableOis" to true,
+            "isPhotoStyleSupportLivePhoto" to true,
+            "isSupportLevelLine" to true
+        )
+    )
+)
 
 private enum class SafetyFilter {
     ALL,
@@ -298,6 +369,25 @@ fun CameraFeaturesScreen(onBack: () -> Unit) {
                         overrideKeys = overrideKeys,
                         selected = safetyFilter,
                         onSelect = { safetyFilter = it }
+                    )
+
+                    PresetPackRow(
+                        catalog = loaded,
+                        onApplyPack = { pack ->
+                            var applied = 0
+                            loaded.features.forEach { feature ->
+                                val target = pack.flags[feature.name]
+                                if (target != null) {
+                                    applyOverride(feature, target)
+                                    applied++
+                                }
+                            }
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.camera_preset_applied, applied),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     )
 
                     LazyColumn(
@@ -769,4 +859,33 @@ private fun defaultText(feature: CameraFeature): String = when {
         stringResource(R.string.feature_default_value, feature.defaultValue.toString())
 
     else -> stringResource(R.string.feature_default_unknown)
+}
+
+@Composable
+private fun PresetPackRow(
+    catalog: CameraFeatureCatalog,
+    onApplyPack: (CameraPresetPack) -> Unit
+) {
+    val availableNames = remember(catalog) { catalog.features.map { it.name }.toSet() }
+    val matchingPacks = remember(availableNames) {
+        CAMERA_PRESETS.filter { pack -> pack.flags.keys.any { it in availableNames } }
+    }
+    if (matchingPacks.isEmpty()) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        matchingPacks.forEach { pack ->
+            val count = pack.flags.keys.count { it in availableNames }
+            FilterChip(
+                selected = false,
+                onClick = { onApplyPack(pack) },
+                label = { Text("+ ${stringResource(pack.labelRes)} ($count)") }
+            )
+        }
+    }
 }

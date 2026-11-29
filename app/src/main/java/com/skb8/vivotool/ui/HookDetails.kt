@@ -1,6 +1,7 @@
 package com.skb8.vivotool.ui
 
 import com.skb8.vivotool.hooks.camera.CameraFeatureConfigHook
+import com.skb8.vivotool.hooks.gamecube.GameCubeUnlockHook
 import com.skb8.vivotool.hooks.player.VivoIslandAppsHook
 import com.skb8.vivotool.hooks.settings.AboutPhoneRomImageHook
 import com.skb8.vivotool.hooks.settings.AboutPhoneCustomizationHook
@@ -16,7 +17,8 @@ object HookDetails {
     private val withDetails = setOf(
         AboutPhoneRomImageHook.ID,
         AboutPhoneCustomizationHook.ID,
-        CameraFeatureConfigHook.ID
+        CameraFeatureConfigHook.ID,
+        GameCubeUnlockHook.ID
     )
 
     fun hasDetails(hookId: String): Boolean = hookId in withDetails

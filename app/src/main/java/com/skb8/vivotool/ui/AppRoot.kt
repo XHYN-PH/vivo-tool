@@ -17,12 +17,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.skb8.vivotool.R
 import com.skb8.vivotool.core.ImageKeys
 import com.skb8.vivotool.hooks.camera.CameraFeatureConfigHook
+import com.skb8.vivotool.hooks.gamecube.GameCubeUnlockHook
 import com.skb8.vivotool.hooks.settings.AboutPhoneRomImageHook
 import com.skb8.vivotool.hooks.settings.AboutPhoneCustomizationHook
 import com.skb8.vivotool.settings.ImageStore
 import com.skb8.vivotool.ui.detail.AboutPhoneImageScreen
 import com.skb8.vivotool.ui.detail.AboutPhoneCustomizationScreen
 import com.skb8.vivotool.ui.detail.CameraFeaturesScreen
+import com.skb8.vivotool.ui.detail.GameCubeAppsScreen
 
 /** Экраны приложения. */
 private sealed interface Route {
@@ -80,6 +82,8 @@ fun AppRoot() {
             )
 
             CameraFeatureConfigHook.ID -> CameraFeaturesScreen(onBack = ::pop)
+
+            GameCubeUnlockHook.ID -> GameCubeAppsScreen(onBack = ::pop)
 
             AboutPhoneCustomizationHook.ID -> AboutPhoneCustomizationScreen(onBack = ::pop)
 

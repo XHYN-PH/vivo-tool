@@ -49,4 +49,13 @@ internal object HookPrefs {
             emptyMap()
         }
     }
+
+    fun getGameCubeFrameInterApps(): Set<String> = getStringSet(Constants.GAMECUBE_FI_APPS_KEY)
+
+    fun getGameCubeSuperResApps(): Set<String> = getStringSet(Constants.GAMECUBE_SR_APPS_KEY)
+
+    fun getGameCubeSuperResMode(): String =
+        getString(Constants.GAMECUBE_SR_MODE_KEY, Constants.GAMECUBE_SR_MODE_STANDARD)
+
+    fun getGameCubeRevision(): Int = getInt(Constants.GAMECUBE_REV_KEY, 1)
 }

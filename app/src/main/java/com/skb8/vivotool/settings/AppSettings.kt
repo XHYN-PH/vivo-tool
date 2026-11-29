@@ -156,4 +156,23 @@ class AppSettings(private val context: Context) {
         remoteEditor?.apply()
         WorldReadable.fix(context, Constants.PREFS_NAME)
     }
+
+    fun getGameCubeFrameInterApps(): Set<String> = getStringSet(Constants.GAMECUBE_FI_APPS_KEY)
+
+    fun setGameCubeFrameInterApps(apps: Set<String>) = setStringSet(Constants.GAMECUBE_FI_APPS_KEY, apps)
+
+    fun getGameCubeSuperResApps(): Set<String> = getStringSet(Constants.GAMECUBE_SR_APPS_KEY)
+
+    fun setGameCubeSuperResApps(apps: Set<String>) = setStringSet(Constants.GAMECUBE_SR_APPS_KEY, apps)
+
+    fun getGameCubeSuperResMode(): String =
+        getString(Constants.GAMECUBE_SR_MODE_KEY, Constants.GAMECUBE_SR_MODE_STANDARD)
+
+    fun setGameCubeSuperResMode(mode: String) = setString(Constants.GAMECUBE_SR_MODE_KEY, mode)
+
+    fun bumpGameCubeRevision(): Int {
+        val next = getInt(Constants.GAMECUBE_REV_KEY, 1) + 1
+        setInt(Constants.GAMECUBE_REV_KEY, next)
+        return next
+    }
 }

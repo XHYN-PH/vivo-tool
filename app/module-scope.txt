@@ -24,5 +24,9 @@ com.skb8.vivotool                # сам модуль (для самопров�
 
 # Другие частые цели (раскомментируйте, когда появятся хуки):
 # com.vivo.upslide               # жесты и шторка Vivo/Funtouch
-# com.bbk.launcher2              # лончер Vivo
 
+com.vivo.gamecube                # GameCube Q2 Super Resolution & Frame Interpolation unlocker
+com.vivo.gamewatch               # GameWatch companion whitelist for Q2 Super Res & Frame Interp
+com.bbk.launcher2                # Origin Launcher (Instant App Drawer after Recents)
+net.sourceforge.opencamera       # Open Camera 50MP Full-Res Camera2 helper
+com.particlesdevs.photoncamera   # PhotonCamera 50MP Full-Res Camera2 helper
