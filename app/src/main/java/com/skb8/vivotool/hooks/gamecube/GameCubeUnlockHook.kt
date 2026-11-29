@@ -94,8 +94,8 @@ object GameCubeUnlockHook : BaseHook() {
             .replace(">", "&gt;")
 
     private fun bumpVersion(xml: String, rev: Int): String {
-        return VERSION_REGEX.replaceFirst(xml) { match ->
-            val orig = match.groupValues[1].toIntOrNull() ?: 1
+        return VERSION_REGEX.replace(xml) { matchResult: kotlin.text.MatchResult ->
+            val orig = matchResult.groupValues[1].toIntOrNull() ?: 1
             val bumped = orig + 1000 + rev.coerceAtLeast(1)
             "<version>$bumped</version>"
         }
@@ -160,12 +160,12 @@ object GameCubeUnlockHook : BaseHook() {
                 when (mode) {
                     Constants.GAMECUBE_SR_MODE_COMBO_144 -> {
                         appendLine(
-                            """        <item pkgName="$safe" label="$safe" channel="*" state="2" frameDepress="72" frameInter="144" monsterFrameDepress="" monsterFrameInter="" overHeatExtremeTemperature="48" coolDownExtremeTemperature="45" ultraResolution="1.5K" index="13"/>"""
+                            """        <item pkgName="$safe" label="$safe" channel="*" state="2" frameDepress="72" frameInter="144" monsterFrameDepress="" monsterFrameInter="" overHeatExtremeTemp=""/>"""
                         )
                     }
                     Constants.GAMECUBE_SR_MODE_COMBO_120 -> {
                         appendLine(
-                            """        <item pkgName="$safe" label="$safe" channel="*" state="2" frameDepress="60" frameInter="120" monsterFrameDepress="" monsterFrameInter="" overHeatExtremeTemperature="48" coolDownExtremeTemperature="45" ultraResolution="1.5K" index="10"/>"""
+                            """        <item pkgName="$safe" label="$safe" channel="*" state="2" frameDepress="60" frameInter="120" monsterFrameDepress="" monsterFrameInter="" overHeatExtremeTemp=""/>"""
                         )
                     }
                     else -> {
